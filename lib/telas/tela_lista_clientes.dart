@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controladores/controlador_clientes.dart';
 import '../modelos/cliente.dart';
 import '../widgets/formatadores.dart';
+import 'tela_detalhe_cliente.dart';
 import 'tela_formulario_cliente.dart';
 
 class TelaListaClientes extends StatefulWidget {
@@ -31,15 +32,27 @@ class _TelaListaClientesState extends State<TelaListaClientes> {
 
   Future<void> _abrirFormulario({Cliente? cliente}) async {
     final resultado = await Navigator.of(context).push<Cliente>(
-      MaterialPageRoute(builder: (_) => TelaFormularioCliente(cliente: cliente)),
+      MaterialPageRoute(
+          builder: (_) => TelaFormularioCliente(cliente: cliente)),
     );
     if (resultado == null) return;
     try {
       await _controlador.salvar(resultado);
-      _mostrarMensagem(cliente == null ? 'Cliente cadastrado' : 'Cliente atualizado');
+      _mostrarMensagem(
+          cliente == null ? 'Cliente cadastrado' : 'Cliente atualizado');
     } catch (e) {
       _mostrarMensagem('Erro ao salvar o cliente');
     }
+  }
+
+  Future<void> _abrirDetalhe(Cliente cliente) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TelaDetalheCliente(
+            repositorio: _controlador.repositorio, idCliente: cliente.id!),
+      ),
+    );
+    await _controlador.carregar();
   }
 
   Future<void> _confirmarExclusao(Cliente cliente) async {
@@ -47,10 +60,15 @@ class _TelaListaClientesState extends State<TelaListaClientes> {
       context: context,
       builder: (contexto) => AlertDialog(
         title: const Text('Excluir cliente'),
-        content: Text('Deseja excluir ${cliente.nome}? As faturas do cliente também serão excluídas.'),
+        content: Text(
+            'Deseja excluir ${cliente.nome}? As faturas do cliente também serão excluídas.'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(contexto).pop(false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.of(contexto).pop(true), child: const Text('Excluir')),
+          TextButton(
+              onPressed: () => Navigator.of(contexto).pop(false),
+              child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.of(contexto).pop(true),
+              child: const Text('Excluir')),
         ],
       ),
     );
@@ -109,7 +127,9 @@ class _TelaListaClientesState extends State<TelaListaClientes> {
     if (clientes.isEmpty) {
       return Center(
         child: Text(
-          _controlador.filtro.isEmpty ? 'Nenhum cliente cadastrado' : 'Nenhum cliente encontrado',
+          _controlador.filtro.isEmpty
+              ? 'Nenhum cliente cadastrado'
+              : 'Nenhum cliente encontrado',
         ),
       );
     }
@@ -123,9 +143,10 @@ class _TelaListaClientesState extends State<TelaListaClientes> {
           leading: CircleAvatar(child: Text(cliente.nome[0].toUpperCase())),
           title: Text(cliente.nome),
           subtitle: Text(
-            '${cliente.idade} anos · ${cliente.sexo.rotulo} · Limite ${formatarMoeda(cliente.limiteCredito)}',
+            '${cliente.idade} anos · ${cliente.sexo.rotulo} · Limite ${formatarMoeda(cliente.limiteCredito)}'
+            ' · ${cliente.faturas.length} fatura(s)',
           ),
-          onTap: () => _abrirFormulario(cliente: cliente),
+          onTap: () => _abrirDetalhe(cliente),
           trailing: PopupMenuButton<String>(
             onSelected: (opcao) {
               if (opcao == 'editar') _abrirFormulario(cliente: cliente);

@@ -13,6 +13,7 @@ class ControladorClientes extends ChangeNotifier {
   String? _erro;
   String _filtro = '';
 
+  RepositorioClientes get repositorio => _repositorio;
   bool get carregando => _carregando;
   String? get erro => _erro;
   String get filtro => _filtro;
@@ -20,7 +21,9 @@ class ControladorClientes extends ChangeNotifier {
   List<Cliente> get clientes {
     if (_filtro.isEmpty) return List.unmodifiable(_clientes);
     final termo = _filtro.toLowerCase();
-    return _clientes.where((c) => c.nome.toLowerCase().contains(termo)).toList();
+    return _clientes
+        .where((c) => c.nome.toLowerCase().contains(termo))
+        .toList();
   }
 
   Future<void> carregar() async {

@@ -31,7 +31,9 @@ class _TelaFormularioClienteState extends State<TelaFormularioCliente> {
     _nome = TextEditingController(text: cliente?.nome ?? '');
     _idade = TextEditingController(text: cliente?.idade.toString() ?? '');
     _limite = TextEditingController(
-      text: cliente == null ? '' : cliente.limiteCredito.toStringAsFixed(2).replaceAll('.', ','),
+      text: cliente == null
+          ? ''
+          : cliente.limiteCredito.toStringAsFixed(2).replaceAll('.', ','),
     );
     _sexo = cliente?.sexo ?? Sexo.feminino;
     _escolaridade = cliente?.escolaridade ?? Escolaridade.universidade;
@@ -56,7 +58,9 @@ class _TelaFormularioClienteState extends State<TelaFormularioCliente> {
   String? _validarIdade(String? valor) {
     final idade = int.tryParse(valor?.trim() ?? '');
     if (idade == null) return 'Informe a idade';
-    if (idade < 18 || idade > 100) return 'A idade deve estar entre 18 e 100 anos';
+    if (idade < 18 || idade > 100) {
+      return 'A idade deve estar entre 18 e 100 anos';
+    }
     return null;
   }
 
@@ -95,7 +99,8 @@ class _TelaFormularioClienteState extends State<TelaFormularioCliente> {
             TextFormField(
               key: const Key('campo_nome'),
               controller: _nome,
-              decoration: const InputDecoration(labelText: 'Nome', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                  labelText: 'Nome', border: OutlineInputBorder()),
               textCapitalization: TextCapitalization.words,
               validator: _validarNome,
             ),
@@ -103,7 +108,8 @@ class _TelaFormularioClienteState extends State<TelaFormularioCliente> {
             TextFormField(
               key: const Key('campo_idade'),
               controller: _idade,
-              decoration: const InputDecoration(labelText: 'Idade', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                  labelText: 'Idade', border: OutlineInputBorder()),
               keyboardType: TextInputType.number,
               validator: _validarIdade,
             ),
@@ -116,33 +122,40 @@ class _TelaFormularioClienteState extends State<TelaFormularioCliente> {
                 prefixText: 'NT\$ ',
                 border: OutlineInputBorder(),
               ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               validator: _validarLimite,
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<Sexo>(
               initialValue: _sexo,
-              decoration: const InputDecoration(labelText: 'Sexo', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                  labelText: 'Sexo', border: OutlineInputBorder()),
               items: [
-                for (final s in Sexo.values) DropdownMenuItem(value: s, child: Text(s.rotulo)),
+                for (final s in Sexo.values)
+                  DropdownMenuItem(value: s, child: Text(s.rotulo)),
               ],
               onChanged: (valor) => setState(() => _sexo = valor!),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<Escolaridade>(
               initialValue: _escolaridade,
-              decoration: const InputDecoration(labelText: 'Escolaridade', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                  labelText: 'Escolaridade', border: OutlineInputBorder()),
               items: [
-                for (final e in Escolaridade.values) DropdownMenuItem(value: e, child: Text(e.rotulo)),
+                for (final e in Escolaridade.values)
+                  DropdownMenuItem(value: e, child: Text(e.rotulo)),
               ],
               onChanged: (valor) => setState(() => _escolaridade = valor!),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<EstadoCivil>(
               initialValue: _estadoCivil,
-              decoration: const InputDecoration(labelText: 'Estado civil', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                  labelText: 'Estado civil', border: OutlineInputBorder()),
               items: [
-                for (final e in EstadoCivil.values) DropdownMenuItem(value: e, child: Text(e.rotulo)),
+                for (final e in EstadoCivil.values)
+                  DropdownMenuItem(value: e, child: Text(e.rotulo)),
               ],
               onChanged: (valor) => setState(() => _estadoCivil = valor!),
             ),

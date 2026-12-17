@@ -1,15 +1,19 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'controladores/controlador_clientes.dart';
+import 'firebase_options.dart';
 import 'modelos/cliente.dart';
 import 'modelos/enums.dart';
+import 'modelos/fatura.dart';
 import 'repositorios/repositorio_clientes.dart';
-import 'repositorios/repositorio_clientes_memoria.dart';
+import 'repositorios/repositorio_clientes_firebase.dart';
 import 'telas/tela_lista_clientes.dart';
 
-void main() {
-  final repositorio = RepositorioClientesMemoria(iniciais: clientesExemplo);
-  runApp(AppCredito(repositorio: repositorio));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(AppCredito(repositorio: RepositorioClientesFirebase()));
 }
 
 const clientesExemplo = [
@@ -20,6 +24,20 @@ const clientesExemplo = [
     escolaridade: Escolaridade.posGraduacao,
     estadoCivil: EstadoCivil.casado,
     limiteCredito: 200000,
+    faturas: [
+      Fatura(
+          ano: 2005,
+          mes: 8,
+          valorFatura: 15000,
+          valorPago: 15000,
+          status: StatusPagamento.pagoIntegral),
+      Fatura(
+          ano: 2005,
+          mes: 9,
+          valorFatura: 18200,
+          valorPago: 18200,
+          status: StatusPagamento.pagoIntegral),
+    ],
   ),
   Cliente(
     nome: 'Bruno Lima',
@@ -28,6 +46,26 @@ const clientesExemplo = [
     escolaridade: Escolaridade.universidade,
     estadoCivil: EstadoCivil.solteiro,
     limiteCredito: 50000,
+    faturas: [
+      Fatura(
+          ano: 2005,
+          mes: 7,
+          valorFatura: 42000,
+          valorPago: 1500,
+          status: StatusPagamento.atraso1),
+      Fatura(
+          ano: 2005,
+          mes: 8,
+          valorFatura: 44500,
+          valorPago: 0,
+          status: StatusPagamento.atraso2),
+      Fatura(
+          ano: 2005,
+          mes: 9,
+          valorFatura: 47800,
+          valorPago: 0,
+          status: StatusPagamento.atraso3),
+    ],
   ),
   Cliente(
     nome: 'Carla Mendes',
@@ -49,7 +87,8 @@ class AppCredito extends StatefulWidget {
 }
 
 class _AppCreditoState extends State<AppCredito> {
-  late final ControladorClientes _controlador = ControladorClientes(widget.repositorio);
+  late final ControladorClientes _controlador =
+      ControladorClientes(widget.repositorio);
 
   @override
   void dispose() {
